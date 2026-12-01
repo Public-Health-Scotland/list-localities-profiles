@@ -30,7 +30,7 @@ ext_year <- 2025
 #lp_path <- "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/"
 
 # Read in Global Script for RMarkdown (For testing only)
-#source("Master RMarkdown Document & Render Code/Global Script.R")
+#source("helper_scripts/global_script.R")
 
 # Set locality (for testing only)
 #LOCALITY <- "Inverness"

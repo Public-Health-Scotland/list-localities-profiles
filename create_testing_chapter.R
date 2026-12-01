@@ -7,13 +7,13 @@ rm(list = ls())
 Sys.umask("006")
 
 # Source in functions code
-source("Master RMarkdown Document & Render Code/Global Script.R")
+source("helper_scripts/global_script.R")
 
 # Enter Rmarkdown file of Chapter(s) You Wish To Test
 # More than 1 can be entered at a time (c() format)
 
-chapter_oi <- c("Demographics.Rmd")
-stopifnot(chapter_oi %in% path_file(dir_ls("lp_bookdown")))
+chapter_oi <- c("demographics.Rmd")
+stopifnot(chapter_oi %in% path_file(dir_ls("bookdown_rmd_files")))
 LOCALITY <- "Falkirk West"
 
 # Output Directory
