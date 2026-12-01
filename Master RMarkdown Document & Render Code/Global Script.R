@@ -1170,12 +1170,13 @@ collect_sdc_workbook_tables <- function(locality_environment) {
 # Stage the workbook beside its destination so failures leave the previous file intact.
 write_hscp_workbook <- function(tables, output_path, type) {
   fs::dir_create(fs::path_dir(output_path), mode = "u=rwx,g=rwx,o=rx")
-  staged_path <- tempfile(
+  staged_dir <- tempfile(
     pattern = ".lp-workbook-",
-    tmpdir = fs::path_dir(output_path),
-    fileext = ".xlsx"
+    tmpdir = fs::path_dir(output_path)
   )
-  on.exit(unlink(staged_path), add = TRUE)
+  fs::dir_create(staged_dir, mode = "u=rwx,g=,o=")
+  on.exit(fs::dir_delete(staged_dir), add = TRUE)
+  staged_path <- fs::path(staged_dir, basename(output_path))
 
   if (type == "sdc") {
     save_dataframes_to_excel(
