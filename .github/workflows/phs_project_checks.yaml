@@ -2,9 +2,9 @@ name: phs_project_checks.yaml
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
-    types: [opened, synchronize, reopened]
+  merge_group: 
   workflow_dispatch:
 
 permissions:
