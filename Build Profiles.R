@@ -55,10 +55,6 @@ cover_page_path <- path(
 tmp_cover_page_path <- path(tmp_inputs_dir, "phs-mngtinfo-coverV2.docx")
 file_copy(cover_page_path, tmp_cover_page_path, overwrite = TRUE)
 
-local_lp_bookdown <- file_temp(pattern = "lp_bookdown-")
-dir_copy("lp_bookdown", local_lp_bookdown)
-
-
 library(httr)
 
 old_cfg <- httr::set_config(
@@ -121,10 +117,8 @@ for (HSCP in hscp_list) {
 
     bookdown::render_book(
       input = local_lp_bookdown,
-      output_dir = tmp_docs_dir,
-      output_file = output_doc_name,
+      output_file = tmp_document_path,
       new_session = FALSE,
-      output_format = "bookdown::word_document2",
       config_file = "_bookdown.yaml"
     )
 
