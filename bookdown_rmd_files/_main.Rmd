@@ -17,7 +17,7 @@ documentclass: book
 ### Appendix 2: Date of Indicator Data Extractions
 ### Appendix 3: Conditions included as Potentially Preventable Admissions (PPAs)
 
-<!--chapter:end:Appendix.Rmd-->
+<!--chapter:end:appendix.Rmd-->
 
 \newpage
 
@@ -124,7 +124,7 @@ simd_diff_plot
 figure_num <- figure_num + 1
 ```
 
-<!--chapter:end:Demographics.Rmd-->
+<!--chapter:end:demographics.Rmd-->
 
 
 # Housing
@@ -134,7 +134,7 @@ Placeholder
 
 ## Summary
 
-<!--chapter:end:Housing.Rmd-->
+<!--chapter:end:housing.Rmd-->
 
 
 # Lifestyle and Risk Factors
@@ -148,7 +148,7 @@ Placeholder
 ## Drug-related Hospital Admissions
 ## Bowel Screening Uptake
 
-<!--chapter:end:Lifestyle-Risk-Factors.Rmd-->
+<!--chapter:end:lifestyle_risk_factors.Rmd-->
 
 
 # Notes for this profile
@@ -161,7 +161,7 @@ Placeholder
 
 -   Any zero figures for some indicators will indicate either suppression of small data or a complete lack of data available for this locality.
 
-<!--chapter:end:Notes-On-Profile.Rmd-->
+<!--chapter:end:notes_on_profile.Rmd-->
 
 
 # Population Health
@@ -177,7 +177,7 @@ Placeholder
 ## Hospitalisations by condition
 ## Anxiety, Depression and Psychosis (ADP) prescriptions
 
-<!--chapter:end:Population-Health.Rmd-->
+<!--chapter:end:population_health.Rmd-->
 
 
 # Services
@@ -186,7 +186,7 @@ Placeholder
 
 
 
-<!--chapter:end:Services.Rmd-->
+<!--chapter:end:services.Rmd-->
 
 
 # Summary Table
@@ -195,7 +195,7 @@ Placeholder
 
 
 
-<!--chapter:end:Summary-Table.Rmd-->
+<!--chapter:end:summary_table.Rmd-->
 
 
 # Hospital and Community Care
@@ -215,5 +215,5 @@ Placeholder
 ## Psychiatric patient hospitalisations
 ## Unscheduled Mental Health Specialty Bed Days
 
-<!--chapter:end:Unscheduled-Care.Rmd-->
+<!--chapter:end:unscheduled_care.Rmd-->
 
