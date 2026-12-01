@@ -1,15 +1,15 @@
 # List the Rmd files in the order you want them to appear in the final document
 rmd_files:
   - index.Rmd
-  - Summary-Table.Rmd
-  - Notes-On-Profile.Rmd
-  - Services.Rmd
-  - Demographics.Rmd
-  - Housing.Rmd
-  - Population-Health.Rmd
-  - Lifestyle-Risk-Factors.Rmd
-  - Unscheduled-Care.Rmd
-  - Appendix.Rmd
+  - summary_table.Rmd
+  - notes_on_profile.Rmd
+  - services.Rmd
+  - demographics.Rmd
+  - housing.Rmd
+  - population_health.Rmd
+  - lifestyle_risk_factors.Rmd
+  - unscheduled_care.Rmd
+  - appendix.Rmd
 
 # This deletes the merged file Bookdown creates internally after build
 delete_merged_file: true

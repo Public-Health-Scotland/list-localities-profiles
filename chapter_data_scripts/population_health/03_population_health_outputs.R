@@ -26,7 +26,7 @@ library(officer)
 ext_year <- 2025
 
 # Source in functions code
-#source("Master RMarkdown Document & Render Code/Global Script.R")
+#source("helper_scripts/global_script.R")
 
 # Set file path
 #lp_path <- path("/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles")
