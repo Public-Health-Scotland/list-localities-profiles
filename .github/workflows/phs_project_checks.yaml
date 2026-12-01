@@ -1,0 +1,24 @@
+name: phs_project_checks.yaml
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group: 
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  PHS-project-checks:
+    uses: Public-Health-Scotland/actions/.github/workflows/phs_project_checks.yaml@v3.3.0
+    with:
+      style: air
+      lint_changed_files_only: true
+      lint_error_on_lint: false
+    permissions:
+      contents: write
+      pull-requests: write
+    secrets: inherit
