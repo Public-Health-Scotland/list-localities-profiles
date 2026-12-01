@@ -1,4 +1,4 @@
-name: PHS project checks
+name: phs_project_checks.yaml
 
 on:
   push:
