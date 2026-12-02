@@ -679,14 +679,14 @@ check_missing_data_scotpho <- function(data) {
 
 # Reformat age groups to specific strings shown i.e. add spaces
 age_group_1 <- function(age_group) {
-  dplyr::case_match(
+  dplyr::recode_values(
     age_group,
     c("<18", "0-17") ~ "0 - 17",
     c("18-24", "25-29", "30-34", "35-39", "40-44") ~ "18 - 44",
     c("45-49", "50-54", "55-59", "60-64") ~ "45 - 64",
     c("65-69", "70-74") ~ "65 - 74",
     c("75-79", "80-84", "85-89", "90-94", "95-99", "Over 100", "100+") ~ "75+",
-    .default = "NA"
+    default = "NA"
   )
 }
 
@@ -704,7 +704,7 @@ age_group_2 <- function(age) {
 # reformat partnership names # 1
 
 ptsp <- function(partnership) {
-  dplyr::case_match(
+  dplyr::recode_values(
     partnership,
     "Borders" ~ "Scottish Borders",
     "Orkney" ~ "Orkney Islands",
@@ -716,12 +716,12 @@ ptsp <- function(partnership) {
     "Stirling" ~ "Clackmannanshire and Stirling",
     "Na h-Eileanan Siar" ~ "Western Isles",
     "Comhairle nan Eilean Siar" ~ "Western Isles",
-    .default = partnership
+    default = partnership
   )
 }
 
 hbres <- function(hbres_currentdate) {
-  dplyr::case_match(
+  dplyr::recode_values(
     hbres_currentdate,
     "S08000015" ~ "NHS Ayrshire & Arran",
     "S08000016" ~ "NHS Borders",
@@ -737,7 +737,7 @@ hbres <- function(hbres_currentdate) {
     "S08000026" ~ "NHS Shetland",
     "S08000030" ~ "NHS Tayside",
     "S08000028" ~ "NHS Western Isles",
-    .default = "Other"
+    default = "Other"
   )
 }
 

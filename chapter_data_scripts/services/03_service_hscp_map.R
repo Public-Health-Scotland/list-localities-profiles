@@ -74,7 +74,7 @@ phs_accessible_colours <- c(
   "#A8CCE8"
 )
 
-colours_needed <- case_match(
+colours_needed <- recode_values(
   n_loc,
   1:4 ~ 4,
   5:6 ~ 6,
