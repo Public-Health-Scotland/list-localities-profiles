@@ -5,7 +5,7 @@ site: bookdown::bookdown_site
 documentclass: book
 ---
 
-```{r,echo=FALSE}
+```{r set-table-heading-style, echo=FALSE}
 library(officedown)
 
 table_heading_style <- fp_text(
