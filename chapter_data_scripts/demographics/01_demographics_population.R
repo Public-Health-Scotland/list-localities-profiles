@@ -105,50 +105,50 @@ pops <- select(
 
 
 # Aggregate and add partnership + Scotland totals
-pops <- pops %>%
-  group_by(year, sex, hscp2019name, hscp_locality) %>%
-  summarise(across(everything(), sum)) %>%
-  ungroup() %>%
+pops <- pops |>
+  group_by(year, sex, hscp2019name, hscp_locality) |>
+  summarise(across(everything(), sum)) |>
+  ungroup() |>
   # Add a partnership total
   bind_rows(
-    pops %>%
-      select(-hscp_locality) %>%
-      group_by(year, hscp2019name, sex) %>%
-      summarise(across(everything(), sum)) %>%
-      ungroup() %>%
+    pops |>
+      select(-hscp_locality) |>
+      group_by(year, hscp2019name, sex) |>
+      summarise(across(everything(), sum)) |>
+      ungroup() |>
       mutate(hscp_locality = "Partnership Total")
-  ) %>%
+  ) |>
   # Add a Scotland total
   bind_rows(
-    pops %>%
-      select(-hscp_locality, -hscp2019name) %>%
-      group_by(year, sex) %>%
-      summarise(across(everything(), sum)) %>%
-      ungroup() %>%
+    pops |>
+      select(-hscp_locality, -hscp2019name) |>
+      group_by(year, sex) |>
+      summarise(across(everything(), sum)) |>
+      ungroup() |>
       mutate(hscp_locality = "Scotland Total", hscp2019name = "Scotland")
   )
 
 
 ## Gender
-gender_breakdown <- pops %>%
+gender_breakdown <- pops |>
   filter(
     hscp_locality == LOCALITY,
     year == max(year)
-  ) %>%
-  select(sex, total_pop) %>%
+  ) |>
+  select(sex, total_pop) |>
   mutate(
     total = sum(total_pop),
     perc = paste0(round_half_up(100 * total_pop / total, 1), "%")
   )
 
 ## Age & Gender
-pop_breakdown <- pops %>%
+pop_breakdown <- pops |>
   filter(
     hscp_locality == LOCALITY,
     year == max(year)
-  ) %>%
-  select(-year, -hscp_locality, -total_pop, -hscp2019name, -Pop65Plus) %>%
-  reshape2::melt(id.vars = "sex") %>%
+  ) |>
+  select(-year, -hscp_locality, -total_pop, -hscp2019name, -Pop65Plus) |>
+  reshape2::melt(id.vars = "sex") |>
   mutate(
     variable = gsub(
       "_",
@@ -161,8 +161,8 @@ pop_breakdown <- pops %>%
       ),
       fixed = TRUE
     )
-  ) %>%
-  rename(Gender = sex, Age = variable, Population = value) %>%
+  ) |>
+  rename(Gender = sex, Age = variable, Population = value) |>
   mutate(
     Gender = case_when(
       Gender == "M" ~ "Male",
@@ -265,28 +265,28 @@ hist_pop_change <- ggplot(
 ## 4a) Data wrangling ----
 
 ## Trend up to present year
-locality_pop_trend <- pops %>%
-  filter(hscp_locality == LOCALITY) %>%
-  group_by(year) %>%
-  summarise(pop = sum(total_pop)) %>%
+locality_pop_trend <- pops |>
+  filter(hscp_locality == LOCALITY) |>
+  group_by(year) |>
+  summarise(pop = sum(total_pop)) |>
   ungroup()
 
 ## Population projections by locality
 
 # current locality populations data breakdown
-loc_pops <- pops %>%
-  select(-Pop65Plus, -total_pop) %>%
-  filter(year == pop_max_year) %>%
-  filter(!(hscp_locality %in% c("Partnership Total", "Scotland Total"))) %>%
+loc_pops <- pops |>
+  select(-Pop65Plus, -total_pop) |>
+  filter(year == pop_max_year) |>
+  filter(!(hscp_locality %in% c("Partnership Total", "Scotland Total"))) |>
   reshape2::melt(
     id.vars = c("year", "sex", "hscp2019name", "hscp_locality")
-  ) %>%
-  rename(age_group = variable) %>%
-  as_tibble() %>%
+  ) |>
+  rename(age_group = variable) |>
+  as_tibble() |>
   select(-year)
 
 # hscp population projection data
-hscp_pop_proj_weight <- hscp_pop_proj %>%
+hscp_pop_proj_weight <- hscp_pop_proj |>
   mutate(
     age_group = case_when(
       age %in% 0:4 ~ "Pop0_4",
@@ -297,42 +297,42 @@ hscp_pop_proj_weight <- hscp_pop_proj %>%
       age %in% 75:84 ~ "Pop75_84",
       age > 84 ~ "Pop85Plus"
     )
-  ) %>%
+  ) |>
   # projection until 2033 for 10 year projection trend
-  filter(year %in% pop_max_year:2033) %>%
+  filter(year %in% pop_max_year:2033) |>
   # aggregate to age groups
-  group_by(year, hscp2019, hscp2019name, sex, age_group) %>%
-  summarise(pop = sum(pop)) %>%
-  ungroup() %>%
+  group_by(year, hscp2019, hscp2019name, sex, age_group) |>
+  summarise(pop = sum(pop)) |>
+  ungroup() |>
   # change sex variable coding
-  mutate(sex = ifelse(sex == 1, "M", "F")) %>%
+  mutate(sex = ifelse(sex == 1, "M", "F")) |>
   # calculate weights
-  arrange(hscp2019, sex, age_group, year) %>%
-  group_by(hscp2019, sex, age_group) %>%
-  mutate(pop_change = if_else(year != pop_max_year, pop / first(pop), 1)) %>%
+  arrange(hscp2019, sex, age_group, year) |>
+  group_by(hscp2019, sex, age_group) |>
+  mutate(pop_change = if_else(year != pop_max_year, pop / first(pop), 1)) |>
   ungroup()
 
 
 ## Apply weights to localities
-locality_pop_proj <- hscp_pop_proj_weight %>%
+locality_pop_proj <- hscp_pop_proj_weight |>
   # merge with lookup file
-  left_join(lookup, by = join_by(hscp2019, hscp2019name)) %>%
-  select(-hscp2019, -pop, -hb2019name, -hb2019) %>%
+  left_join(lookup, by = join_by(hscp2019, hscp2019name)) |>
+  select(-hscp2019, -pop, -hb2019name, -hb2019) |>
   # merge with locality populations data
   full_join(
     loc_pops,
     by = c("sex", "age_group", "hscp2019name", "hscp_locality")
-  ) %>%
+  ) |>
   # calculate population projections based on weights
-  arrange(hscp2019name, hscp_locality, age_group, sex, year) %>%
-  mutate(pop = round_half_up(pop_change * value, 0)) %>%
+  arrange(hscp2019name, hscp_locality, age_group, sex, year) |>
+  mutate(pop = round_half_up(pop_change * value, 0)) |>
   select(-value, -pop_change)
 
 
-pop_proj_dat <- locality_pop_proj %>%
-  filter(hscp_locality == LOCALITY) %>%
-  group_by(year) %>%
-  summarise(pop = sum(pop)) %>%
+pop_proj_dat <- locality_pop_proj |>
+  filter(hscp_locality == LOCALITY) |>
+  group_by(year) |>
+  summarise(pop = sum(pop)) |>
   ungroup()
 
 
@@ -381,7 +381,7 @@ pop_ts_plot <- ggplot(pop_plot_dat, aes(x = year, y = pop)) +
 ## Past trends
 
 # run linear regression to approximate any linear trend in the data
-reg <- lm(data = locality_pop_trend, pop ~ year) %>% summary()
+reg <- lm(data = locality_pop_trend, pop ~ year) |> summary()
 
 # get text to interpret graph
 pval <- reg$coefficients[, 4][2]
@@ -395,13 +395,13 @@ pop_last <- locality_pop_trend[
 ]$pop
 
 # if there is no linear trend, this calculates the year of the last change point
-change_point <- locality_pop_trend %>%
+change_point <- locality_pop_trend |>
   mutate(
     change = lag(pop) > pop,
     change_point = ifelse(lag(change) == change, NA, year - 1)
-  ) %>%
-  filter(!is.na(change_point)) %>%
-  summarise(last(change_point)) %>%
+  ) |>
+  filter(!is.na(change_point)) |>
+  summarise(last(change_point)) |>
   as.numeric()
 
 change_point <- ifelse(pop_latest == pop_last, "last year", change_point)
@@ -449,14 +449,14 @@ pop_graph_text <- ifelse(
     ),
     "."
   )
-) %>%
+) |>
   paste()
 
 ## Pop projection
 pop_proj_change <- 100 *
   abs(pop_proj_dat[1, 2] - pop_proj_dat[10, 2]) /
   pop_proj_dat[1, 2]
-pop_proj_change <- round_half_up(pop_proj_change, 1) %>% as.character()
+pop_proj_change <- round_half_up(pop_proj_change, 1) |> as.character()
 
 pop_proj_text <- paste(
   "The population in",
@@ -501,9 +501,9 @@ rm(
 HSCP <- as.character(filter(lookup, hscp_locality == LOCALITY)$hscp2019name)
 
 # Determine other localities based on LOCALITY object
-other_locs <- lookup %>%
-  select(hscp_locality, hscp2019name) %>%
-  filter(hscp2019name == HSCP, hscp_locality != LOCALITY) %>%
+other_locs <- lookup |>
+  select(hscp_locality, hscp2019name) |>
+  filter(hscp2019name == HSCP, hscp_locality != LOCALITY) |>
   arrange(hscp_locality)
 
 # Find number of locs per partnership
@@ -527,36 +527,36 @@ over65 <- round_half_up(
 ## Other localities in HSCP objects
 
 # total pop
-other_locs_total_pop <- pops %>%
-  filter(year == max(year)) %>%
-  inner_join(other_locs, by = "hscp_locality") %>%
-  group_by(hscp_locality) %>%
-  summarise(total_pop = sum(total_pop)) %>%
-  ungroup() %>%
-  mutate(total_pop = format(total_pop, big.mark = ",")) %>%
-  arrange(hscp_locality) %>%
+other_locs_total_pop <- pops |>
+  filter(year == max(year)) |>
+  inner_join(other_locs, by = "hscp_locality") |>
+  group_by(hscp_locality) |>
+  summarise(total_pop = sum(total_pop)) |>
+  ungroup() |>
+  mutate(total_pop = format(total_pop, big.mark = ",")) |>
+  arrange(hscp_locality) |>
   pivot_wider(names_from = hscp_locality, values_from = total_pop)
 
 # gender ratio
-other_locs_gender_ratio <- pops %>%
-  filter(year == max(year)) %>%
-  inner_join(other_locs, by = "hscp_locality") %>%
-  select(hscp_locality, sex, total_pop) %>%
-  pivot_wider(names_from = sex, values_from = total_pop) %>%
-  mutate(ratio = round_half_up(`F` / `M`, 2), ratio = paste0("1:", ratio)) %>%
-  arrange(hscp_locality) %>%
-  select(hscp_locality, ratio) %>%
+other_locs_gender_ratio <- pops |>
+  filter(year == max(year)) |>
+  inner_join(other_locs, by = "hscp_locality") |>
+  select(hscp_locality, sex, total_pop) |>
+  pivot_wider(names_from = sex, values_from = total_pop) |>
+  mutate(ratio = round_half_up(`F` / `M`, 2), ratio = paste0("1:", ratio)) |>
+  arrange(hscp_locality) |>
+  select(hscp_locality, ratio) |>
   pivot_wider(names_from = hscp_locality, values_from = ratio)
 
 # over 65 %
-other_locs_over65 <- pops %>%
-  filter(year == max(year)) %>%
-  inner_join(other_locs, by = "hscp_locality") %>%
-  group_by(hscp_locality) %>%
-  summarise(over65 = sum(Pop65Plus), total_pop = sum(total_pop)) %>%
-  mutate(over65_percent = round_half_up(over65 / total_pop * 100, 1)) %>%
-  arrange(hscp_locality) %>%
-  select(hscp_locality, over65_percent) %>%
+other_locs_over65 <- pops |>
+  filter(year == max(year)) |>
+  inner_join(other_locs, by = "hscp_locality") |>
+  group_by(hscp_locality) |>
+  summarise(over65 = sum(Pop65Plus), total_pop = sum(total_pop)) |>
+  mutate(over65_percent = round_half_up(over65 / total_pop * 100, 1)) |>
+  arrange(hscp_locality) |>
+  select(hscp_locality, over65_percent) |>
   pivot_wider(names_from = hscp_locality, values_from = over65_percent)
 
 
@@ -568,7 +568,7 @@ pop_hscp <- filter(
   year == max(year)
 )
 
-hscp_total_pop <- sum(pop_hscp$total_pop) %>%
+hscp_total_pop <- sum(pop_hscp$total_pop) |>
   formatC(format = "d", big.mark = ",")
 hscp_gender_ratio <- paste0(
   "1:",
@@ -578,10 +578,10 @@ hscp_gender_ratio <- paste0(
     2
   )
 )
-hscp_over65 <- pop_hscp %>%
-  group_by(hscp2019name) %>%
-  summarise(Pop65Plus = sum(Pop65Plus), total_pop = sum(total_pop)) %>%
-  mutate(perc_over65 = round_half_up(Pop65Plus / total_pop * 100, 1)) %>%
+hscp_over65 <- pop_hscp |>
+  group_by(hscp2019name) |>
+  summarise(Pop65Plus = sum(Pop65Plus), total_pop = sum(total_pop)) |>
+  mutate(perc_over65 = round_half_up(Pop65Plus / total_pop * 100, 1)) |>
   pull(perc_over65)
 
 
@@ -593,7 +593,7 @@ pop_scot <- filter(
   year == max(year)
 )
 
-scot_total_pop <- sum(pop_scot$total_pop) %>%
+scot_total_pop <- sum(pop_scot$total_pop) |>
   formatC(format = "d", big.mark = ",")
 scot_gender_ratio <- paste0(
   "1:",
@@ -603,10 +603,10 @@ scot_gender_ratio <- paste0(
     2
   )
 )
-scot_over65 <- pop_scot %>%
-  group_by(hscp2019name) %>%
-  summarise(Pop65Plus = sum(Pop65Plus), total_pop = sum(total_pop)) %>%
-  mutate(perc_over65 = round_half_up(Pop65Plus / total_pop * 100, 1)) %>%
+scot_over65 <- pop_scot |>
+  group_by(hscp2019name) |>
+  summarise(Pop65Plus = sum(Pop65Plus), total_pop = sum(total_pop)) |>
+  mutate(perc_over65 = round_half_up(Pop65Plus / total_pop * 100, 1)) |>
   pull(perc_over65)
 
 rm(pop_hscp, pop_scot)
