@@ -17,6 +17,7 @@
 # Top-level
 /.Rprofile @moohan
 /build_profiles.R @moohan
+/app.R @moohan
 /create_testing_chapter.R @RyanDuffy01
 
 # Build / Render / Release
