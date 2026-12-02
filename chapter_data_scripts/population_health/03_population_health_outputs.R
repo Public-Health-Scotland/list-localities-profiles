@@ -74,7 +74,7 @@ life_exp_fem <- read_parquet(path(
 
 life_exp <- bind_rows(life_exp_male, life_exp_fem) |>
   mutate(
-    sex = case_match(
+    sex = recode_values(
       indicator,
       "Life expectancy, males" ~ "Male",
       "Life expectancy, females" ~ "Female"
