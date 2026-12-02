@@ -12,8 +12,6 @@
 ## load packages
 library(cowplot)
 library(png)
-library(flextable)
-library(officer)
 
 # Determine locality (for testing only)
 #LOCALITY <- "Aberdeen Central"
