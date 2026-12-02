@@ -1,6 +1,3 @@
-library(knitr)
-library(bookdown)
-
 rm(list = ls())
 
 # system unmask function so files have read-write permissions
