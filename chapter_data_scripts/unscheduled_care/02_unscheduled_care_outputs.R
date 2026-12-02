@@ -15,7 +15,7 @@ import_folder <- paste0(lp_path, "Unscheduled Care/DATA ", ext_year, "/")
 library(scales)
 
 ## Functions
-#source("Master RMarkdown Document & Render Code/Global Script.R")
+#source("helper_scripts/global_script.R")
 
 ## Define locality
 # LOCALITY <- "Stirling City with the Eastern Villages Bridge of Allan and Dunblane"
@@ -1958,7 +1958,8 @@ psych_hosp_time_trend <- psych_hosp %>%
     xaxis_title = "Financial Year Groups (3-year aggregates)",
     yaxis_title = "Psychiatric patient hospitalisations\n(Standardised rates per 100,000)",
     string_wrap = 10,
-    rotate_xaxis = TRUE
+    rotate_xaxis = TRUE,
+    locality = LOCALITY
   )
 
 

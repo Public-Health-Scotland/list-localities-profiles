@@ -3,7 +3,7 @@
 # Contains various settings and functions to be used in other locality profile scripts
 
 # How to use this script:
-# source("Master RMarkdown Document & Render Code/Global Script.R)
+# source("helper_scripts/global_script.R)
 
 ## Packages for functions ----
 # (** note - should this contain all packages necessary for locality profiles?
@@ -235,6 +235,24 @@ count_localities <- function(locality_lookup, hscp_name) {
   return(sum(locality_lookup[["hscp2019name"]] == hscp_name))
 }
 
+get_hscp_from_locality <- function(
+  locality_name,
+  localities_lookup = read_in_localities()
+) {
+  localities_lookup[["hscp2019name"]][
+    localities_lookup[["hscp_locality"]] == locality_name
+  ]
+}
+
+get_hb_from_locality <- function(
+  locality_name,
+  localities_lookup = read_in_localities()
+) {
+  localities_lookup[["hb2019name"]][
+    localities_lookup[["hscp_locality"]] == locality_name
+  ]
+}
+
 ## Function to read in latest SPD file ----
 
 # No arguments needed, just use read_in_latest_postcodes()
@@ -373,7 +391,6 @@ clean_scotpho_dat <- function(data) {
 # Data must first be cleaned using clean_scotpho_dat function
 # Uses variable "period_short" which must be created - this is a shortened version of the "period" column in ScotPHO data
 # ex: mutate(period_short = gsub("to", "-", substr(period, 1, 12)))
-# Uses objects "LOCALITY", "HSCP" and "HB" to filter - these must be specified earlier in script
 
 # Arguments:
 # data: data to use for chart
@@ -388,9 +405,13 @@ scotpho_time_trend <- function(
   xaxis_title,
   yaxis_title,
   string_wrap,
+  locality,
   rotate_xaxis = FALSE,
   trend_years = 10
 ) {
+  hscp <- get_hscp_from_locality(locality)
+  hb <- get_hb_from_locality(locality)
+
   # rotate axis criteria if T/F
   if (rotate_xaxis) {
     rotation <- element_text(angle = 45, hjust = 1)
@@ -401,9 +422,9 @@ scotpho_time_trend <- function(
   # filter and reorder data
   data |>
     filter(
-      (area_name == LOCALITY & area_type == "Locality") |
-        (area_name == HSCP & area_type == "HSCP") |
-        area_name == HB |
+      (area_name == .env$locality & area_type == "Locality") |
+        (area_name == .env$hscp & area_type == "HSCP") |
+        area_name == .env$hb |
         area_name == "Scotland"
     ) |>
     filter(year >= max(year) - trend_years) |>
@@ -462,8 +483,12 @@ scotpho_time_trend_HSCP <- function(
   xaxis_title,
   yaxis_title,
   string_wrap,
+  locality,
   rotate_xaxis = FALSE
 ) {
+  hscp <- get_hscp_from_locality(locality)
+  hb <- get_hb_from_locality(locality)
+
   # rotate axis criteria if T/F
   if (rotate_xaxis) {
     rotation <- element_text(angle = 45, hjust = 1)
@@ -474,8 +499,8 @@ scotpho_time_trend_HSCP <- function(
   # filter and reorder data
   data |>
     filter(
-      (area_name == HSCP & area_type == "HSCP") |
-        area_name == HB |
+      (area_name == .env$hscp & area_type == "HSCP") |
+        area_name == .env$hb |
         area_name == "Scotland"
     ) |>
     filter(year >= max(year) - 10) |>
@@ -531,26 +556,29 @@ scotpho_time_trend_HSCP <- function(
 # Creates a horizontal bar chart comparing the last time period of data across
 # all localities in a partnership, the HSCP, HB, and Scotland
 # Data must first be cleaned using clean_scotpho_dat function
-# Uses object "LOCALITY" and vector "other_locs" (other localities in HSCP) to filter
-# these must be specified earlier in script
 
 # Arguments:
 # data: data to use for chart
 # chart_title, xaxis_title : titles for chart and x axis
 
-scotpho_bar_chart <- function(data, chart_title, xaxis_title) {
+scotpho_bar_chart <- function(data, chart_title, xaxis_title, locality) {
+  localities_lookup <- read_in_localities()
+  hscp <- get_hscp_from_locality(locality, localities_lookup)
+  hb <- get_hb_from_locality(locality, localities_lookup)
+  hscp_localities <- localities_lookup[["hscp_locality"]][
+    localities_lookup[["hscp2019name"]] == hscp
+  ]
+
   data_for_plot <- data |>
     filter(year == max(year)) |>
     filter(
-      (area_name %in%
-        c(LOCALITY, other_locs$hscp_locality) &
-        area_type == "Locality") |
-        (area_name == HSCP & area_type == "HSCP") |
-        area_name == HB |
+      (area_name %in% .env$hscp_localities & area_type == "Locality") |
+        (area_name == .env$hscp & area_type == "HSCP") |
+        area_name == .env$hb |
         area_name == "Scotland"
     ) |>
     mutate(
-      text_highlight = area_name == LOCALITY,
+      text_highlight = area_name == .env$locality,
       area_type = factor(
         area_type,
         levels = c("Locality", "HSCP", "Health board", "Scotland")
@@ -585,17 +613,25 @@ scotpho_bar_chart <- function(data, chart_title, xaxis_title) {
 }
 
 
-scotpho_bar_chart_HSCP <- function(data, chart_title, xaxis_title) {
+scotpho_bar_chart_HSCP <- function(data, chart_title, xaxis_title, locality) {
+  localities_lookup <- read_in_localities()
+  hscp <- get_hscp_from_locality(locality, localities_lookup)
+  hb <- get_hb_from_locality(locality, localities_lookup)
+  hscp_localities <- localities_lookup[["hscp_locality"]][
+    localities_lookup[["hscp2019name"]] == hscp &
+      localities_lookup[["hscp_locality"]] != locality
+  ]
+
   data_for_plot <- data |>
     filter(year == max(year)) |>
     filter(
-      (area_name %in% c(other_locs$hscp_locality) & area_type == "Locality") |
-        (area_name == HSCP & area_type == "HSCP") |
-        area_name == HB |
+      (area_name %in% .env$hscp_localities & area_type == "Locality") |
+        (area_name == .env$hscp & area_type == "HSCP") |
+        area_name == .env$hb |
         area_name == "Scotland"
     ) |>
     mutate(
-      text_highlight = area_name == HSCP,
+      text_highlight = area_name == .env$hscp,
       area_type = factor(
         area_type,
         levels = c("Locality", "HSCP", "Health board", "Scotland")
@@ -818,72 +854,88 @@ create_testing_chapter <- function(chapters_oi, locality_oi, output_directory) {
 
   lookup <- read_in_localities()
 
-  if ("Summary-Table.Rmd" %in% chapters_oi) {
+  if ("summary_table.Rmd" %in% chapters_oi) {
     # Demographics ----
-    source("Demographics/1. Demographics - Population.R")
-    source("Demographics/2. Demographics - SIMD.R")
+    source("chapter_data_scripts/demographics/01_demographics_population.R")
+    source("chapter_data_scripts/demographics/02_demographics_simd.R")
 
     # Housing ----
-    source("Households/Households Code.R")
+    source("chapter_data_scripts/households/households_code.R")
 
     # Services ----
-    source("Services/2. Services data manipulation & table.R")
-    source("Services/3. Service HSCP map.R")
+    source(
+      "chapter_data_scripts/services/02_services_data_manipulation_and_table.R"
+    )
+    source("chapter_data_scripts/services/03_service_hscp_map.R")
 
     # Population Health ----
-    source("Population Health/3. Population Health Outputs.R")
+    source(
+      "chapter_data_scripts/population_health/03_population_health_outputs.R"
+    )
 
     # Lifestyle & Risk Factors ----
-    source("Lifestyle & Risk Factors/2. Lifestyle & Risk Factors Outputs.R")
+    source(
+      "chapter_data_scripts/lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R"
+    )
 
     # Unscheduled Care ----
-    source("Unscheduled Care/2. Unscheduled Care outputs.R")
+    source(
+      "chapter_data_scripts/unscheduled_care/02_unscheduled_care_outputs.R"
+    )
   } else {
-    if ("Demographics.Rmd" %in% chapters_oi) {
+    if ("demographics.Rmd" %in% chapters_oi) {
       # Demographics ----
-      source("Demographics/1. Demographics - Population.R")
-      source("Demographics/2. Demographics - SIMD.R")
+      source("chapter_data_scripts/demographics/01_demographics_population.R")
+      source("chapter_data_scripts/demographics/02_demographics_simd.R")
     }
 
-    if ("Housing.Rmd" %in% chapters_oi) {
+    if ("housing.Rmd" %in% chapters_oi) {
       # Housing ----
-      source("Households/Households Code.R")
+      source("chapter_data_scripts/households/households_code.R")
     }
 
-    if ("Services.Rmd" %in% chapters_oi) {
+    if ("services.Rmd" %in% chapters_oi) {
       # Services ----
-      source("Services/2. Services data manipulation & table.R")
-      source("Services/3. Service HSCP map.R")
+      source(
+        "chapter_data_scripts/services/02_services_data_manipulation_and_table.R"
+      )
+      source("chapter_data_scripts/services/03_service_hscp_map.R")
     }
 
-    if ("Population-Health.Rmd" %in% chapters_oi) {
+    if ("population_health.Rmd" %in% chapters_oi) {
       # Population Health ----
-      source("Population Health/3. Population Health Outputs.R")
+      source(
+        "chapter_data_scripts/population_health/03_population_health_outputs.R"
+      )
     }
 
-    if ("Lifestyle-Risk-Factors.Rmd" %in% chapters_oi) {
+    if ("lifestyle_risk_factors.Rmd" %in% chapters_oi) {
       # Lifestyle & Risk Factors ----
-      source("Lifestyle & Risk Factors/2. Lifestyle & Risk Factors Outputs.R")
+      source(
+        "chapter_data_scripts/lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R"
+      )
     }
 
-    if ("Unscheduled-Care.Rmd" %in% chapters_oi) {
+    if ("unscheduled_care.Rmd" %in% chapters_oi) {
       # Unscheduled Care ----
-      source("Unscheduled Care/2. Unscheduled Care outputs.R")
+      source(
+        "chapter_data_scripts/unscheduled_care/02_unscheduled_care_outputs.R"
+      )
     }
   }
 
   # Appendices ----
-  source("Master RMarkdown Document & Render Code/Tables for Appendix.R")
+  source("helper_scripts/tables_for_appendix.R")
 
   chapters_oi_name <- chapters_oi %>%
     gsub(".Rmd", "", .) %>%
     paste(collapse = " ")
 
   # read _bookdown.yaml file
-  yaml_file <- yaml::read_yaml("lp_bookdown/_bookdown.yaml")
+  yaml_file <- yaml::read_yaml("bookdown_rmd_files/_bookdown.yaml")
 
   # change included chapters to relevant chapter(s) only + index.Rmd (sets formatting)
-  yaml_file$rmd_files <- unique(c("index.Rmd", chapters_oi, "Appendix.Rmd"))
+  yaml_file$rmd_files <- unique(c("index.Rmd", chapters_oi, "appendix.Rmd"))
 
   # write temporary yaml with relevant chapters to be used in rendering
   yaml::write_yaml(yaml_file, path(tempdir(), "_practice_chapter_temp.yaml"))
@@ -892,23 +944,20 @@ create_testing_chapter <- function(chapters_oi, locality_oi, output_directory) {
     "{LOCALITY} - Locality Profile {chapters_oi_name} Practice Chapter.docx"
   )
 
-  # render test chapter
-  bookdown::render_book(
-    input = "lp_bookdown",
+  document_path <- bookdown::render_book(
+    input = "bookdown_rmd_files",
     output_dir = output_dir,
     output_file = output_doc_name,
     new_session = FALSE,
-    output_format = "bookdown::word_document2",
+    output_format = "officedown::rdocx_document",
     config_file = path(tempdir(), "_practice_chapter_temp.yaml")
   )
 
-  document_path <- path(output_dir, output_doc_name)
-
-  if ("Summary-Table.Rmd" %in% chapters_oi) {
+  if ("summary_table.Rmd" %in% chapters_oi) {
     orient(document_path)
   }
 
-  return(document_path)
+  document_path
 }
 
 
@@ -949,4 +998,647 @@ orient <- function(document_path) {
   }
 
   print(doc, target = document_path)
+}
+
+#### Word Locality Profile generation #### ----
+
+# Stage the completed file before replacing any existing profile.
+move_profile_to_stats <- function(document_path, output_path) {
+  staged_path <- tempfile(
+    pattern = ".lp-profile-",
+    tmpdir = fs::path_dir(output_path),
+    fileext = ".docx"
+  )
+  on.exit(unlink(staged_path), add = TRUE)
+
+  fs::file_copy(document_path, staged_path)
+  fs::file_chown(staged_path, group_id = "LIST_analytics")
+
+  if (!file.rename(staged_path, output_path)) {
+    stop("Could not replace the existing profile: ", output_path, call. = FALSE)
+  }
+
+  output_path
+}
+
+collect_data_workbook_tables <- function(locality_environment) {
+  with(new.env(parent = locality_environment), {
+    filter_locality <- function(data, column) {
+      dplyr::filter(data, .data[[column]] == .env$LOCALITY)
+    }
+
+    tables <- list(
+      Population_Estimates = filter_locality(pops, "hscp_locality"),
+      Population_Projections = pop_proj_dat,
+      SIMD_Locality_2022 = simd_perc_breakdown,
+      SIMD_Domains_2016 = simd2016_dom,
+      SIMD_Domains_2022 = simd2020_dom,
+      Care_Home = filter_locality(markers_care_home, "hscp_locality"),
+      Emergency_Dep = filter_locality(markers_emergency_dep, "hscp_locality"),
+      GP = filter_locality(markers_gp, "hscp_locality"),
+      Minor_Injuries_Unit = filter_locality(markers_miu, "hscp_locality"),
+      Housing_Data = house_dat1,
+      Housing_Council_Tax_Band = house_dat2,
+      Life_Expectancy = filter_locality(life_exp, "area_name"),
+      Deaths_Aged_15_44 = filter_locality(deaths_15_44, "area_name"),
+      Long_Term_Conditions = filter_locality(ltc, "hscp_locality"),
+      Cancer_Registrations = filter_locality(cancer_reg, "area_name"),
+      Early_Deaths_Cancer = filter_locality(early_deaths_cancer, "area_name"),
+      Asthma_Hospitalisations = filter_locality(asthma_hosp, "area_name"),
+      CHD_Hospitalisations = filter_locality(chd_hosp, "area_name"),
+      COPD_Hospitalisations = filter_locality(copd_hosp, "area_name"),
+      MH_Prescriptions = filter_locality(adp_presc, "area_name"),
+      Alcohol_Admissions = filter_locality(alcohol_hosp, "area_name"),
+      Alcohol_Deaths = filter_locality(alcohol_deaths, "area_name"),
+      Drug_Admissions = filter_locality(drug_hosp, "area_name"),
+      Bowel_Screening = filter_locality(bowel_screening, "area_name"),
+      Emergency_Admissions = filter_locality(emergency_adm_areas, "location"),
+      Emergency_Admissions_Age = filter_locality(
+        emergency_adm_age,
+        "hscp_locality"
+      ),
+      Unscheduled_Bed_Days = filter_locality(bed_days_areas, "location"),
+      Unscheduled_Bed_Days_Age = filter_locality(bed_days_age, "hscp_locality"),
+      AE_attendances = filter_locality(ae_att_areas, "location"),
+      AE_attendances_Age = filter_locality(ae_att_age, "hscp_locality"),
+      Readmissions = filter_locality(readmissions_areas, "location"),
+      Readmissions_Age = readmissions_age,
+      Delayed_Discharge = filter_locality(delayed_disch_areas, "location"),
+      Fall_Admissions = filter_locality(falls_areas, "location"),
+      Preventable_admission_PPA = filter_locality(ppa_areas, "location"),
+      psych_admissions = filter_locality(psych_hosp, "area_name"),
+      MH_bed_days = filter_locality(bed_days_mh_areas, "location"),
+      bed_days_mh_age = filter_locality(bed_days_mh_age, "hscp_locality")
+    )
+
+    purrr::map(tables, function(table) {
+      table[["locality"]] <- rep(LOCALITY, nrow(table))
+      table
+    })
+  })
+}
+
+# Identify small counts in three existing SDC indicator groups.
+collect_sdc_workbook_tables <- function(locality_environment) {
+  with(new.env(parent = locality_environment), {
+    small_counts <- function(data, indicator, ...) {
+      data |>
+        dplyr::select(...) |>
+        dplyr::filter(n < 10L) |>
+        dplyr::mutate(
+          locality = LOCALITY,
+          name = .env$indicator,
+          .before = dplyr::everything()
+        )
+    }
+
+    smr01_based <- purrr::imap(
+      list(
+        Preventable_Admissions_PPA = ppa_areas,
+        Emergency_Admissions = emergency_adm_areas,
+        Unscheduled_Bed_Days = bed_days_areas,
+        Readmissions = readmissions_areas,
+        AE_attendances = ae_att_areas,
+        Delayed_Discharges = delayed_disch_areas,
+        Fall_Admissions = falls_areas,
+        MH_bed_days = bed_days_mh_areas
+      ),
+      \(data, name) {
+        count_column <- if (name == "Readmissions") "read_28" else "n"
+        small_counts(
+          dplyr::filter(data, location == LOCALITY),
+          name,
+          financial_year,
+          n = dplyr::all_of(count_column)
+        )
+      }
+    )
+
+    smr01_age <- purrr::imap(
+      list(
+        Emergency_Admissions_Age = dplyr::filter(
+          emergency_adm_age,
+          hscp_locality == LOCALITY
+        ),
+        Unscheduled_Bed_Days_Age = dplyr::filter(
+          bed_days_age,
+          hscp_locality == LOCALITY
+        ),
+        Readmissions_Age = readmissions_age,
+        AE_Attendances_Age = dplyr::filter(
+          ae_att_age,
+          hscp_locality == LOCALITY
+        ),
+        Bed_Days_MH_Age = dplyr::filter(
+          bed_days_mh_age,
+          hscp_locality == LOCALITY
+        )
+      ),
+      \(data, name) {
+        count_column <- switch(
+          name,
+          Emergency_Admissions_Age = "adm",
+          Unscheduled_Bed_Days_Age = "bed_days",
+          Readmissions_Age = "read_28",
+          AE_Attendances_Age = "attendances",
+          Bed_Days_MH_Age = "bed_days"
+        )
+        small_counts(
+          data,
+          name,
+          financial_year,
+          age_group,
+          n = dplyr::all_of(count_column)
+        )
+      }
+    )
+
+    ltc <- list(
+      Long_Term_Conditions = small_counts(
+        ltc_multimorbidity,
+        "Long_Term_Conditions",
+        measure = total_ltc,
+        age_group,
+        n = people
+      ),
+      LTC_Types = small_counts(
+        ltc_types,
+        "LTC_Types",
+        measure = key,
+        n = value
+      ),
+      LTC_Top_5_Prevalence = small_counts(
+        top5ltc_loc,
+        "LTC_Top_5_Prevalence",
+        measure = Prevalence,
+        n = locality_n
+      )
+    )
+
+    list(
+      SMR01_based = purrr::list_rbind(smr01_based),
+      SMR01_Age_Groups = purrr::list_rbind(smr01_age),
+      LTCs_Age_Groups = purrr::list_rbind(ltc)
+    )
+  })
+}
+
+# Stage the workbook beside its destination so failures leave the previous file intact.
+write_hscp_workbook <- function(tables, output_path, type) {
+  fs::dir_create(fs::path_dir(output_path), mode = "u=rwx,g=rwx,o=rx")
+  staged_dir <- tempfile(
+    pattern = ".lp-workbook-",
+    tmpdir = fs::path_dir(output_path)
+  )
+  fs::dir_create(staged_dir, mode = "u=rwx,g=,o=")
+  on.exit(fs::dir_delete(staged_dir), add = TRUE)
+  staged_path <- fs::path(staged_dir, basename(output_path))
+
+  if (type == "sdc") {
+    save_dataframes_to_excel(
+      dataframes = unname(tables),
+      sheet_names = names(tables),
+      file_path = staged_path
+    )
+    if (
+      !file.exists(staged_path) ||
+        !("[Content_Types].xml" %in%
+          utils::unzip(
+            staged_path,
+            list = TRUE
+          )$Name)
+    ) {
+      stop("Could not save workbook: ", output_path, call. = FALSE)
+    }
+  } else {
+    wb <- openxlsx::createWorkbook()
+    purrr::iwalk(tables, function(data, sheet) {
+      openxlsx::addWorksheet(wb, sheetName = sheet)
+      openxlsx::writeData(wb, sheet = sheet, x = data)
+      openxlsx::setColWidths(
+        wb,
+        sheet = sheet,
+        cols = seq_len(ncol(data)),
+        widths = "auto"
+      )
+    })
+    openxlsx::addWorksheet(wb, sheetName = "Index")
+    openxlsx::writeData(
+      wb,
+      sheet = "Index",
+      x = data.frame(Sheet_name = names(tables))
+    )
+    if (
+      !isTRUE(openxlsx::saveWorkbook(
+        wb,
+        staged_path,
+        overwrite = TRUE,
+        returnValue = TRUE
+      ))
+    ) {
+      stop("Could not save workbook: ", output_path, call. = FALSE)
+    }
+  }
+
+  phstemplates::apply_sensitivity_label(staged_path, "OFFICIAL_SENSITIVE_VMO")
+  fs::file_chown(staged_path, group_id = "LIST_analytics")
+  if (!file.rename(staged_path, output_path)) {
+    stop(
+      "Could not publish workbook: ",
+      output_path,
+      call. = FALSE
+    )
+  }
+  output_path
+}
+
+write_hscp_workbooks <- function(
+  hscp,
+  locality_results,
+  locality_rows,
+  workbook_types,
+  output_dir,
+  hscp_count,
+  progress
+) {
+  purrr::map(workbook_types, function(type) {
+    settings <- switch(
+      type,
+      sdc = list(
+        field = "sdc_tables",
+        subdirectory = "SDC",
+        suffix = " - Locality Profile SDC highlight.xlsx"
+      ),
+      data_workbook = list(
+        field = "data_tables",
+        subdirectory = "background data",
+        suffix = " - Locality Profile data.xlsx"
+      )
+    )
+    target <- fs::path(
+      output_dir,
+      settings$subdirectory,
+      paste0(hscp, settings$suffix)
+    )
+
+    if (any(locality_rows$status != "succeeded")) {
+      status <- "skipped"
+      result <- list(
+        result = NULL,
+        error = simpleError(
+          "One or more locality profiles failed; workbook not generated."
+        )
+      )
+    } else {
+      result <- purrr::safely(function() {
+        collected <- purrr::map(
+          locality_results,
+          function(x) x[[settings$field]]
+        )
+        failed <- which(purrr::map_lgl(
+          collected,
+          \(x) !is.null(x$error)
+        ))
+        if (length(failed) > 0L) {
+          errors <- purrr::map_chr(collected[failed], \(x) {
+            conditionMessage(x$error)
+          })
+          stop(
+            "Could not collect workbook tables:\n",
+            paste(
+              locality_rows$locality[failed],
+              errors,
+              sep = ": ",
+              collapse = "\n"
+            ),
+            call. = FALSE
+          )
+        }
+
+        locality_tables <- purrr::map(collected, "result")
+        sheet_names <- names(locality_tables[[1L]])
+        tables <- sheet_names |>
+          stats::setNames(sheet_names) |>
+          purrr::map(function(sheet) {
+            pieces <- purrr::map(locality_tables, function(x) x[[sheet]])
+            if (type == "sdc") {
+              dplyr::bind_rows(pieces)
+            } else {
+              purrr::reduce(pieces, rbind)
+            }
+          })
+        write_hscp_workbook(tables, target, type)
+      })()
+      status <- if (is.null(result$error)) "succeeded" else "failed"
+    }
+
+    output_path <- if (status == "succeeded") {
+      as.character(result$result)
+    } else {
+      NA_character_
+    }
+    error <- if (status == "succeeded") {
+      NA_character_
+    } else {
+      conditionMessage(result$error)
+    }
+
+    progress(list(
+      type = type,
+      locality = NA_character_,
+      hscp = hscp,
+      position = NA_integer_,
+      total = hscp_count,
+      status = status,
+      output_path = output_path,
+      error = error
+    ))
+
+    tibble::tibble(
+      hscp = hscp,
+      type = type,
+      status = status,
+      output_path = output_path,
+      error = error
+    )
+  }) |>
+    purrr::list_rbind()
+}
+
+build_profiles <- function(
+  localities,
+  output_dir,
+  progress = function(event) NULL,
+  create_sdc = FALSE,
+  create_data_workbook = FALSE
+) {
+  if (!fs::dir_exists(output_dir)) {
+    stop("Output directory does not exist: ", output_dir, call. = FALSE)
+  }
+  if (!fs::file_access(output_dir, mode = c("write", "execute"))) {
+    stop("Output directory is not writable: ", output_dir, call. = FALSE)
+  }
+
+  localities <- unique(localities)
+
+  lookup <- read_in_localities()
+  unknown_localities <- setdiff(localities, lookup$hscp_locality)
+  if (length(unknown_localities) > 0L) {
+    stop("Unknown localities: ", toString(unknown_localities), call. = FALSE)
+  }
+
+  locality_lookup <- dplyr::distinct(lookup, hscp_locality, hscp2019name)
+  profiles <- tibble::tibble(locality = localities) |>
+    dplyr::left_join(locality_lookup, by = c(locality = "hscp_locality")) |>
+    dplyr::mutate(
+      locality = locality,
+      hscp = hscp2019name,
+      output_filename = paste0(
+        gsub("[/\\\\]", "-", locality),
+        " - Locality Profile.docx"
+      ),
+      .keep = "none"
+    )
+
+  hscps <- unique(profiles$hscp)
+  workbook_types <- c(
+    if (create_data_workbook) "data_workbook",
+    if (create_sdc) "sdc"
+  )
+  if (length(workbook_types) > 0L) {
+    required_localities <- lookup$hscp_locality[
+      lookup$hscp2019name %in% hscps
+    ]
+    missing_localities <- setdiff(required_localities, localities)
+    if (length(missing_localities) > 0L) {
+      stop(
+        "HSCP workbooks require all constituent localities. Missing: ",
+        toString(missing_localities),
+        call. = FALSE
+      )
+    }
+  }
+
+  # Preserve the requested order for Word-only builds.
+  groups <- if (length(workbook_types) > 0L) {
+    split(seq_len(nrow(profiles)), factor(profiles$hscp, levels = hscps))
+  } else {
+    as.list(seq_len(nrow(profiles)))
+  }
+
+  execution_order <- unlist(groups, use.names = FALSE)
+
+  # Share memoised readers without sharing locality-specific variables.
+  common_environment <- new.env(parent = environment(build_profiles))
+  common_environment$lookup <- lookup
+  common_environment$output_dir <- output_dir
+  common_environment$hscp_list <- hscps
+
+  temp_root <- fs::file_temp(pattern = "lp-profile-build-")
+  fs::dir_create(temp_root)
+  on.exit(fs::dir_delete(temp_root), add = TRUE)
+
+  inputs_dir <- fs::path(temp_root, "inputs")
+  documents_dir <- fs::path(temp_root, "docs")
+  fs::dir_create(c(inputs_dir, documents_dir))
+
+  bookdown_dir <- fs::path(inputs_dir, "bookdown_rmd_files")
+  fs::dir_copy("bookdown_rmd_files", bookdown_dir)
+
+  cover_page <- fs::path(lp_path, "templates", "phs-mngtinfo-coverV2.docx")
+  temp_cover_page <- fs::path(inputs_dir, "phs-mngtinfo-coverV2.docx")
+  fs::file_copy(cover_page, temp_cover_page)
+
+  section_scripts <- c(
+    "chapter_data_scripts/demographics/01_demographics_population.R",
+    "chapter_data_scripts/demographics/02_demographics_simd.R",
+    "chapter_data_scripts/households/households_code.R",
+    "chapter_data_scripts/services/02_services_data_manipulation_and_table.R",
+    "chapter_data_scripts/services/03_service_hscp_map.R",
+    "chapter_data_scripts/population_health/03_population_health_outputs.R",
+    "chapter_data_scripts/lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R",
+    "chapter_data_scripts/unscheduled_care/02_unscheduled_care_outputs.R",
+    "helper_scripts/tables_for_appendix.R"
+  )
+
+  generate_profile <- function(locality_profile) {
+    locality_environment <- new.env(parent = common_environment)
+    locality_environment$HSCP <- locality_profile$hscp
+    locality_environment$LOCALITY <- locality_profile$locality
+
+    # Keep nested source() calls in the current locality environment.
+    locality_environment$source <- function(file, ...) {
+      base::source(file, local = locality_environment, ...)
+    }
+
+    if (fs::dir_exists(documents_dir)) {
+      fs::dir_delete(documents_dir)
+    }
+    fs::dir_create(documents_dir)
+
+    purrr::walk(section_scripts, sys.source, envir = locality_environment)
+
+    data_tables <- if (create_data_workbook) {
+      purrr::safely(collect_data_workbook_tables)(locality_environment)
+    }
+    sdc_tables <- if (create_sdc) {
+      purrr::safely(collect_sdc_workbook_tables)(locality_environment)
+    }
+
+    output_filename <- locality_profile$output_filename
+    main_title <- sub("\\.docx$", "", output_filename)
+    output_document <- fs::path(output_dir, output_filename)
+
+    temp_document <- bookdown::render_book(
+      input = bookdown_dir,
+      output_dir = documents_dir,
+      output_file = output_filename,
+      new_session = FALSE,
+      output_format = "officedown::rdocx_document",
+      config_file = "_bookdown.yaml",
+      envir = locality_environment
+    )
+
+    orient(temp_document)
+    add_cover_page(temp_document, temp_cover_page, main_title)
+    phstemplates::apply_sensitivity_label(
+      temp_document,
+      "OFFICIAL_SENSITIVE_VMO"
+    )
+
+    list(
+      output_path = move_profile_to_stats(temp_document, output_document),
+      data_tables = data_tables,
+      sdc_tables = sdc_tables
+    )
+  }
+
+  generate_profile_safely <- purrr::safely(generate_profile)
+  hscp_results <- purrr::map(groups, function(row_numbers) {
+    hscp <- profiles$hscp[row_numbers[[1L]]]
+
+    locality_results <- purrr::map(row_numbers, function(result_num) {
+      locality_profile <- profiles[result_num, ]
+      position <- match(result_num, execution_order)
+
+      progress(list(
+        type = "locality_profile",
+        locality = locality_profile$locality,
+        hscp = hscp,
+        position = position,
+        total = nrow(profiles),
+        status = "running",
+        output_path = NA_character_,
+        error = NA_character_
+      ))
+
+      result <- generate_profile_safely(locality_profile)
+      succeeded <- is.null(result$error)
+      status <- if (succeeded) "succeeded" else "failed"
+      output_path <- if (succeeded) {
+        as.character(result$result$output_path)
+      } else {
+        NA_character_
+      }
+      error <- if (succeeded) NA_character_ else conditionMessage(result$error)
+
+      progress(list(
+        type = "locality_profile",
+        locality = locality_profile$locality,
+        hscp = hscp,
+        position = position,
+        total = nrow(profiles),
+        status = status,
+        output_path = output_path,
+        error = error
+      ))
+
+      list(
+        row = tibble::tibble(
+          locality = locality_profile$locality,
+          hscp = hscp,
+          status = status,
+          output_path = output_path,
+          error = error
+        ),
+        data_tables = if (succeeded) result$result$data_tables,
+        sdc_tables = if (succeeded) result$result$sdc_tables
+      )
+    })
+
+    locality_rows <- purrr::map(locality_results, "row") |>
+      purrr::list_rbind()
+
+    workbook_rows <- if (length(workbook_types) > 0L) {
+      write_hscp_workbooks(
+        hscp = hscp,
+        locality_results = locality_results,
+        locality_rows = locality_rows,
+        workbook_types = workbook_types,
+        output_dir = output_dir,
+        hscp_count = length(hscps),
+        progress = progress
+      )
+    }
+
+    list(
+      localities = locality_rows,
+      workbooks = workbook_rows
+    )
+  })
+
+  results <- purrr::map(hscp_results, "localities") |>
+    purrr::list_rbind()
+  workbook_results <- purrr::map(hscp_results, "workbooks") |>
+    purrr::list_rbind(
+      ptype = tibble::tibble(
+        hscp = character(),
+        type = character(),
+        status = character(),
+        output_path = character(),
+        error = character()
+      )
+    )
+
+  list(
+    total = nrow(results),
+    succeeded = sum(results$status == "succeeded"),
+    failed = sum(results$status == "failed"),
+    results = results,
+    workbook_results = workbook_results,
+    workbook_failed = sum(workbook_results$status == "failed"),
+    workbook_skipped = sum(workbook_results$status == "skipped")
+  )
+}
+
+# Report the completed build and raise an error if any outputs are missing.
+report_build_outcome <- function(outcome) {
+  outputs <- bind_rows(
+    transmute(outcome$results, type = "Word", name = locality, status, error),
+    transmute(
+      outcome$workbook_results,
+      type = if_else(type == "sdc", "SDC", "Background workbook"),
+      name = hscp,
+      status,
+      error
+    )
+  )
+
+  cli::cli_h1("Build outcome")
+  print(with(
+    outputs,
+    table(
+      type,
+      factor(status, levels = c("succeeded", "failed", "skipped")),
+      dnn = c("Output", "Status")
+    )
+  ))
+
+  failed <- filter(outputs, status != "succeeded")
+  if (nrow(failed) > 0L) {
+    purrr::pwalk(failed, \(type, name, status, error) {
+      cli::cli_alert_danger("{name} ({type}, {status}): {error}")
+    })
+    cli::cli_abort("Some requested outputs were not generated.")
+  }
 }
