@@ -4,22 +4,22 @@
 # 0. Testing Set up ----
 
 ## Select HCSP (for testing only)
-# HSCP <- "Highland"
+HSCP <- "Highland"
 
 ## Set file path
-# lp_path <- "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/"
+lp_path <- "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/"
 
 ## Source in functions code (for testing only)
-# source("Master RMarkdown Document & Render Code/Global Script.R")
+source("Master RMarkdown Document & Render Code/Global Script.R")
 
 ## Select a locality based on the HSCP (for source code "2. Services Outputs" to run - it does not matter which one is chosen)
-# LOCALITY <- read_in_localities() |>
-#   filter(hscp2019name == HSCP) |>
-#   slice(1) |>
-#   pull(hscp_locality)
+ LOCALITY <- read_in_localities() |>
+   filter(hscp2019name == HSCP) |>
+   slice(1) |>
+   pull(hscp_locality)
 
 ## Source the data manipulation script for services
-# source("Services/2. Services data manipulation & table.R")
+source("Services/2. Services data manipulation & table.R")
 
 # 1. Set up ----
 
@@ -140,6 +140,47 @@ service_map_background <- get_basemap(
     n_max = 1L
   )
 )
+
+library(osdatahub)
+
+OS_API_KEY='pcqzEciKcaCZpQbPpzZMwHOoV4dD99Eb'
+
+#######################################################
+
+os_api_key <- "pcqzEciKcaCZpQbPpzZMwHOoV4dD99Eb"
+  
+# Read OS API key
+os_api_key <- read_lines(
+  path(lp_path, "Services", "pcqzEciKcaCZpQbPpzZMwHOoV4dD99Eb"),
+  n_max = 1L
+)
+
+# Create bounding box from your existing coordinates
+service_bbox <- st_bbox(
+  c(
+    xmin = min_long,
+    ymin = min_lat,
+    xmax = max_long,
+    ymax = max_lat
+  ),
+  crs = st_crs(4326)
+)
+
+service_bbox_3857 <- st_as_sfc(service_bbox) |>
+  st_transform(3857)
+
+service_extent <- extent_from_bbox(
+  st_bbox(service_bbox_3857),
+  crs = "EPSG:3857"
+)
+
+service_map_background <- query_maps(
+  service_extent,
+  layer = "Light_3857",
+  output_dir = tempdir(),
+  key = os_api_key
+)
+######################################################
 
 # preview map
 # ggmap(service_map_background)
