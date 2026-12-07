@@ -694,7 +694,13 @@ age_group_2 <- function(age) {
     breaks = c(0, 18, 45, 65, 75)
   )
 
-  sub(age_groups, pattern = "-", replacement = " - ", x = age_groups, fixed = TRUE)
+  sub(
+    age_groups,
+    pattern = "-",
+    replacement = " - ",
+    x = age_groups,
+    fixed = TRUE
+  )
 }
 
 # reformat partnership names # 1
