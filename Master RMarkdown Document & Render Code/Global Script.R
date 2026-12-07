@@ -690,9 +690,9 @@ age_group_1 <- function(age_group) {
 # Bin ages in the required size for unscheduled care indicators
 age_group_2 <- function(age) {
   phsmethods::create_age_groups(
-      age,
-      breaks = c(0, 18, 45, 65, 75)
-    )
+    age,
+    breaks = c(0, 18, 45, 65, 75)
+  )
 }
 
 # reformat partnership names # 1
