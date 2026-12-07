@@ -695,7 +695,6 @@ age_group_2 <- function(age) {
   )
 
   sub(
-    age_groups,
     pattern = "-",
     replacement = " - ",
     x = age_groups,
