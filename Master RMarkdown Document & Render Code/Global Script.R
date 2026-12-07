@@ -689,12 +689,16 @@ age_group_1 <- function(age_group) {
 
 # Bin ages in the required size for unscheduled care indicators
 age_group_2 <- function(age) {
-  dplyr::case_when(
-    dplyr::between(age, 0, 17) ~ "0 - 17",
-    dplyr::between(age, 18, 44) ~ "18 - 44",
-    dplyr::between(age, 45, 64) ~ "45 - 64",
-    dplyr::between(age, 65, 74) ~ "65 - 74",
-    age >= 75 ~ "75+"
+  age_groups <- phsmethods::create_age_groups(
+    age,
+    breaks = c(0, 18, 45, 65, 75)
+  )
+
+  sub(
+    pattern = "-",
+    replacement = " - ",
+    x = age_groups,
+    fixed = TRUE
   )
 }
 
