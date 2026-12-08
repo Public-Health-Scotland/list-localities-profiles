@@ -162,7 +162,7 @@ service_map <- ggmap(service_map_background) +
   scale_linewidth(range = c(0.2, 1), guide = "none") +
   labs(fill = "Locality") +
   geom_sf(
-    data = shp_hscp |> dplyr::filter(hscp_locality == LOCALITY),
+    data = dplyr::filter(shp_hscp, hscp_locality == LOCALITY),
     fill = NA, #  keep original fill visible
     colour = "white", #E63946",         #  highlight colour
     linewidth = 1.5, #  strong border
@@ -171,7 +171,7 @@ service_map <- ggmap(service_map_background) +
   ) +
   # crisp border on top
   geom_sf(
-    data = shp_hscp |> dplyr::filter(hscp_locality == LOCALITY),
+    data = dplyr::filter(shp_hscp, hscp_locality == LOCALITY),
     fill = NA,
     colour = "#3F085C",
     linewidth = 0.8,
