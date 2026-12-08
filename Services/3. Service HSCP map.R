@@ -4,46 +4,32 @@
 # 0. Testing Set up ----
 
 ## Select HCSP (for testing only)
-#HSCP <- "Highland"
+# HSCP <- "Highland"
 
 ## Set file path
 # lp_path <- "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/"
 
 ## Source in functions code (for testing only)
-#source("Master RMarkdown Document & Render Code/Global Script.R")
+# source("Master RMarkdown Document & Render Code/Global Script.R")
 
 ## Select a locality based on the HSCP (for source code "2. Services Outputs" to run - it does not matter which one is chosen)
 # LOCALITY <- read_in_localities() |>
-#  filter(hscp2019name == HSCP) |>
-# slice(1) |>
-#  pull(hscp_locality)
+#   filter(hscp2019name == HSCP) |>
+#   slice(1) |>
+#   pull(hscp_locality)
 
 ## Source the data manipulation script for services
-source("Services/2. Services data manipulation & table.R")
+# source("Services/2. Services data manipulation & table.R")
 
 # 1. Set up ----
-
-## Load packages
-library(sf)
-library(ggrepel)
-library(ggmap)
 
 lookups_dir <- path("/conf/linkage/output/lookups/Unicode")
 shapefiles_dir <- path(lookups_dir, "Geography", "Shapefiles")
 
 # 2. Read in locality shape files ----
 
-shp_hscp <- read_sf(path(
-  shapefiles_dir,
-  "HSCP Locality (Datazone2011 Base)",
-  "HSCP_Locality.shp"
-)) |>
-  st_transform(4326) |>
-  select(hscp_local, HSCP_name, geometry) |>
-  filter(HSCP_name == HSCP) |>
+shp_hscp <- read_in_hscp_locality_shapes(HSCP) |>
   mutate(
-    hscp_locality = str_wrap(gsub("&", "and", hscp_local, fixed = TRUE), 24),
-    hscp_local = str_wrap(hscp_local, 24),
     border_thickness = if_else(hscp_locality == LOCALITY, 0.2, 0.1)
   )
 
@@ -92,15 +78,13 @@ rm(colours_needed, n_loc, phs_accessible_colours)
 
 # 3.2 Locality shapes ----
 # Get latitude and longitude coordinates for each data locality, find min and max.
-zones_coord <- shp_hscp |>
-  st_coordinates() |>
-  as_tibble()
+zones_coord <- st_bbox(shp_hscp)
 
 # Get min and max longitude for locality, add a 0.01 extra to add a border to map.
-min_long <- min(zones_coord$X) - 0.01
-max_long <- max(zones_coord$X) + 0.01
-min_lat <- min(zones_coord$Y) - 0.01
-max_lat <- max(zones_coord$Y) + 0.01
+min_long <- unname(zones_coord["xmin"] - 0.01)
+max_long <- unname(zones_coord["xmax"] + 0.01)
+min_lat <- unname(zones_coord["ymin"] - 0.01)
+max_lat <- unname(zones_coord["ymax"] + 0.01)
 
 rm(zones_coord)
 
@@ -145,19 +129,16 @@ places <- read_csv(path(
   )
 
 # 3.3 Background map ----
-# Download map background from stadia maps, using API key
-register_stadiamaps(
-  key = read_lines(path(lp_path, "Services", "stadia_maps_api_key"))
-)
-# filter for max and min long/lat
-service_map_background <- get_stadiamap(
-  bbox = c(
-    min_long,
-    min_lat,
-    max_long,
-    max_lat
-  ),
-  maptype = "alidade_smooth"
+
+service_map_background <- get_basemap(
+  min_long,
+  min_lat,
+  max_long,
+  max_lat,
+  stadia_maps_key = readr::read_lines(
+    path(lp_path, "Services", "stadia_maps_api_key"),
+    n_max = 1L
+  )
 )
 
 # preview map

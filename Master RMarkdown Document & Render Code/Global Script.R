@@ -13,6 +13,9 @@ library(dplyr)
 library(readr)
 library(tidyr)
 library(ggplot2)
+library(ggrepel)
+library(ggmap)
+library(sf)
 library(stringr)
 library(forcats)
 library(purrr)
@@ -29,6 +32,8 @@ library(phsmethods)
 
 # Prefer dplyr functions if there's a conflict
 conflicted::conflict_prefer_all("dplyr", quiet = TRUE)
+
+lp_path <- "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/"
 
 #### Colours & Formatting #### ----
 
@@ -155,6 +160,41 @@ theme_profiles <- function() {
     panel.background = ggplot2::element_blank()
   )
 }
+
+# Map background
+get_basemap_raw <- function(
+  min_long,
+  min_lat,
+  max_long,
+  max_lat,
+  stadia_maps_key
+) {
+  ggmap::register_stadiamaps(
+    key = stadia_maps_key
+  )
+
+  area <- c(
+    left = min_long,
+    bottom = min_lat,
+    right = max_long,
+    top = max_lat
+  )
+
+  ggmap::get_stadiamap(
+    bbox = area,
+    maptype = "alidade_smooth"
+  )
+}
+
+get_basemap <- memoise::memoise(
+  get_basemap_raw,
+  cache = cachem::cache_disk(
+    dir = fs::path(lp_path, "cache", "basemaps"),
+    max_size = 0.5 * 1024^3, # 0.5 GB
+    max_age = 365 * 24 * 60 * 60, # 1 year
+    evict = "lru"
+  )
+)
 
 #### Lookup #### ----
 
@@ -309,6 +349,39 @@ read_in_pop_proj_raw <- function() {
   left_join(pop_proj, hscp_lkp, by = join_by(hscp2019))
 }
 read_in_pop_proj <- memoise(read_in_pop_proj_raw)
+
+## Function to read and prepare HSCP locality shapefile ----
+# Returns locality polygons for that HSCP in EPSG:4326 with wrapped names
+read_in_all_hscp_locality_shapes_raw <- function() {
+  lookups_dir <- fs::path("/conf/linkage/output/lookups/Unicode")
+  shapefiles_dir <- fs::path(lookups_dir, "Geography", "Shapefiles")
+
+  sf::read_sf(fs::path(
+    shapefiles_dir,
+    "HSCP Locality (Datazone2011 Base)",
+    "HSCP_Locality.shp"
+  )) |>
+    sf::st_transform(4326) |>
+    dplyr::select(hscp_local, HSCP_name, geometry) |>
+    dplyr::mutate(
+      hscp_locality = stringr::str_wrap(
+        gsub("&", "and", hscp_local, fixed = TRUE),
+        24
+      ),
+      hscp_local = stringr::str_wrap(hscp_local, 24)
+    )
+}
+read_in_all_hscp_locality_shapes <- memoise::memoise(
+  read_in_all_hscp_locality_shapes_raw
+)
+
+read_in_hscp_locality_shapes_raw <- function(HSCP) {
+  read_in_all_hscp_locality_shapes() |>
+    dplyr::filter(HSCP_name == HSCP)
+}
+read_in_hscp_locality_shapes <- memoise::memoise(
+  read_in_hscp_locality_shapes_raw
+)
 
 #### Functions for ScotPHO data ####
 
@@ -621,12 +694,16 @@ age_group_1 <- function(age_group) {
 
 # Bin ages in the required size for unscheduled care indicators
 age_group_2 <- function(age) {
-  dplyr::case_when(
-    dplyr::between(age, 0, 17) ~ "0 - 17",
-    dplyr::between(age, 18, 44) ~ "18 - 44",
-    dplyr::between(age, 45, 64) ~ "45 - 64",
-    dplyr::between(age, 65, 74) ~ "65 - 74",
-    age >= 75 ~ "75+"
+  age_groups <- phsmethods::create_age_groups(
+    age,
+    breaks = c(0, 18, 45, 65, 75)
+  )
+
+  sub(
+    pattern = "-",
+    replacement = " - ",
+    x = age_groups,
+    fixed = TRUE
   )
 }
 
