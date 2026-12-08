@@ -71,20 +71,17 @@ pop_10y_groups <- pop_raw_data |>
   )
 
 # compute age bands
-pop_raw_data$"Pop0_4" <- rowSums(subset(pop_raw_data, select = age0:age4))
-pop_raw_data$"Pop5_17" <- rowSums(subset(pop_raw_data, select = age5:age17))
-pop_raw_data$"Pop18_44" <- rowSums(subset(pop_raw_data, select = age18:age44))
-pop_raw_data$"Pop45_64" <- rowSums(subset(pop_raw_data, select = age45:age64))
-pop_raw_data$"Pop65_74" <- rowSums(subset(pop_raw_data, select = age65:age74))
-pop_raw_data$"Pop75_84" <- rowSums(subset(pop_raw_data, select = age75:age84))
-pop_raw_data$"Pop85Plus" <- rowSums(subset(
+pop_raw_data <- mutate(
   pop_raw_data,
-  select = age85:age90plus
-))
-pop_raw_data$"Pop65Plus" <- rowSums(subset(
-  pop_raw_data,
-  select = age65:age90plus
-))
+  Pop0_4 = rowSums(pick(age0:age4)),
+  Pop5_17 = rowSums(pick(age5:age17)),
+  Pop18_44 = rowSums(pick(age18:age44)),
+  Pop45_64 = rowSums(pick(age45:age64)),
+  Pop65_74 = rowSums(pick(age65:age74)),
+  Pop75_84 = rowSums(pick(age75:age84)),
+  Pop85Plus = rowSums(pick(age85:age90plus)),
+  Pop65Plus = rowSums(pick(age65:age90plus))
+)
 
 pops <- select(
   pop_raw_data,
