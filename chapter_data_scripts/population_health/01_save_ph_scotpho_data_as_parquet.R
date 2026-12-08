@@ -50,7 +50,7 @@ read_parquet(data_extract_file) |>
     # Use the indicator to determine the file name
     file_name = paste0(
       "scotpho_data_extract_",
-      case_match(
+      recode_values(
         indicator,
         "Asthma patient hospitalisations" ~ "asthma_hosp",
         "Cancer registrations" ~ "cancer_reg",
@@ -63,7 +63,7 @@ read_parquet(data_extract_file) |>
         "Life expectancy, males" ~ "life_exp_male",
         "Population prescribed drugs for anxiety/depression/psychosis" ~
           "adp_presc",
-        .default = NA_character_
+        default = NA_character_
       ),
       ".parquet"
     )

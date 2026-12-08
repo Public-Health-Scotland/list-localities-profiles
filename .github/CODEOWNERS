@@ -16,38 +16,38 @@
 
 # Top-level
 /.Rprofile @moohan
-/Build\ Profiles.R @moohan
-/Create\ Testing\ Chapter.R @RyanDuffy01
+/build_profiles.R @moohan
+/create_testing_chapter.R @RyanDuffy01
 
 # Build / Render / Release
-/Master\ RMarkdown\ Document\ &\ Render\ Code/ @moohan
+/helper_scripts/ @moohan
 /final_copying/ @moohan
-/Master\ RMarkdown\ Document\ &\ Render\ Code/make_sdc_output.R @Cfraser2020
+/helper_scripts/global_script.R @moohan @Cfraser2020
 
 # Demographics - Ryan
-/Demographics/ @RyanDuffy01
-/lp_bookdown/Demographics.Rmd @RyanDuffy01
+/chapter_data_scripts/demographics/ @RyanDuffy01
+/bookdown_rmd_files/demographics.Rmd @RyanDuffy01
 
-# General Health - Clive (with James)
-/General\ Health/ @moohan @CliveWG
-/lp_bookdown/General-Health.Rmd @moohan @CliveWG
+# Population Health - Clive (with James)
+/chapter_data_scripts/population_health/ @moohan @CliveWG
+/bookdown_rmd_files/population_health.Rmd @moohan @CliveWG
 
 # Housing - Khansa
-/Households/ @khansh01
-/lp_bookdown/Housing.Rmd @khansh01
+/chapter_data_scripts/households/ @khansh01
+/bookdown_rmd_files/housing.Rmd @khansh01
 
 # Lifestyle & Risk Factors - Clive
-/Lifestyle\ &\ Risk\ Factors/ @CliveWG
-/lp_bookdown/Lifestyle-Risk-Factors.Rmd @CliveWG
+/chapter_data_scripts/lifestyle_and_risk_factors/ @CliveWG
+/bookdown_rmd_files/lifestyle_risk_factors.Rmd @CliveWG
 
 # Services - Ryan
-/Services/ @RyanDuffy01
-/lp_bookdown/Services.Rmd @RyanDuffy01
+/chapter_data_scripts/services/ @RyanDuffy01
+/bookdown_rmd_files/services.Rmd @RyanDuffy01
 
 # Hospital & Community Care (Unscheduled Care) - Craig
-/Unscheduled\ Care/ @Cfraser2020
-/lp_bookdown/Unscheduled-Care.Rmd @Cfraser2020
+/chapter_data_scripts/unscheduled_care/ @Cfraser2020
+/bookdown_rmd_files/unscheduled_care.Rmd @Cfraser2020
 
 # Bookdown - Ryan
-/lp_bookdown/*.yaml  @RyanDuffy01
-/lp_bookdown/index.Rmd @RyanDuffy01
+/bookdown_rmd_files/*.yaml  @RyanDuffy01
+/bookdown_rmd_files/index.Rmd @RyanDuffy01
