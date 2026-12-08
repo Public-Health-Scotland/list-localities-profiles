@@ -68,9 +68,9 @@ walk2(unzipped_data_dirs, new_zip_files, function(data_dir, zip_file) {
 
   actual <- path(zip_list(zip_file)$filename)
 
-  missing <- setdiff(expected, actual)
+  missing_files <- setdiff(expected, actual)
 
-  if (length(missing) != 0) {
+  if (length(missing_files) != 0) {
     file_delete(zip_file)
 
     stop(
@@ -78,7 +78,7 @@ walk2(unzipped_data_dirs, new_zip_files, function(data_dir, zip_file) {
       data_dir,
       "\n",
       "Missing files:\n",
-      paste("  -", missing, collapse = "\n"),
+      paste("  -", missing_files, collapse = "\n"),
       call. = FALSE
     )
   }
