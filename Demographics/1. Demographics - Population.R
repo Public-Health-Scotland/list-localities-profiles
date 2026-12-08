@@ -55,7 +55,7 @@ pop_10y_groups <- pop_raw_data |>
   mutate(
     age_group = create_age_groups(
       as.integer(age_label),
-      by = 10,
+      breaks = seq(0, 90, 10),
       as_factor = TRUE
     ),
     sex = factor(
