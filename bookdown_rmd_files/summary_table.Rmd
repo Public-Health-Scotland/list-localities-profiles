@@ -70,7 +70,7 @@ make_summary_table <- function(data) {
     part = "body"
   )
 
-  ft |> set_table_properties(layout = "autofit")
+  set_table_properties(ft, layout = "autofit")
 }
 ```
 
