@@ -18,7 +18,7 @@ library(lubridate)
 library(odbc)
 
 ## Functions
-source("helper_scripts/global_script.R")
+source("Master RMarkdown Document & Render Code/Global Script.R")
 
 # Read/write permissions
 # Sys.umask("006")

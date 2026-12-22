@@ -3,7 +3,7 @@
 # Contains various settings and functions to be used in other locality profile scripts
 
 # How to use this script:
-# source("helper_scripts/global_script.R)
+# source("Master RMarkdown Document & Render Code/Global Script.R)
 
 ## Packages for functions ----
 # (** note - should this contain all packages necessary for locality profiles?
@@ -712,14 +712,14 @@ check_missing_data_scotpho <- function(data) {
 
 # Reformat age groups to specific strings shown i.e. add spaces
 age_group_1 <- function(age_group) {
-  dplyr::recode_values(
+  dplyr::case_match(
     age_group,
     c("<18", "0-17") ~ "0 - 17",
     c("18-24", "25-29", "30-34", "35-39", "40-44") ~ "18 - 44",
     c("45-49", "50-54", "55-59", "60-64") ~ "45 - 64",
     c("65-69", "70-74") ~ "65 - 74",
     c("75-79", "80-84", "85-89", "90-94", "95-99", "Over 100", "100+") ~ "75+",
-    default = "NA"
+    .default = "NA"
   )
 }
 
@@ -741,7 +741,7 @@ age_group_2 <- function(age) {
 # reformat partnership names # 1
 
 ptsp <- function(partnership) {
-  dplyr::recode_values(
+  dplyr::case_match(
     partnership,
     "Borders" ~ "Scottish Borders",
     "Orkney" ~ "Orkney Islands",
@@ -753,12 +753,12 @@ ptsp <- function(partnership) {
     "Stirling" ~ "Clackmannanshire and Stirling",
     "Na h-Eileanan Siar" ~ "Western Isles",
     "Comhairle nan Eilean Siar" ~ "Western Isles",
-    default = partnership
+    .default = partnership
   )
 }
 
 hbres <- function(hbres_currentdate) {
-  dplyr::recode_values(
+  dplyr::case_match(
     hbres_currentdate,
     "S08000015" ~ "NHS Ayrshire & Arran",
     "S08000016" ~ "NHS Borders",
@@ -774,7 +774,7 @@ hbres <- function(hbres_currentdate) {
     "S08000026" ~ "NHS Shetland",
     "S08000030" ~ "NHS Tayside",
     "S08000028" ~ "NHS Western Isles",
-    default = "Other"
+    .default = "Other"
   )
 }
 
@@ -891,88 +891,72 @@ create_testing_chapter <- function(chapters_oi, locality_oi, output_directory) {
 
   lookup <- read_in_localities()
 
-  if ("summary_table.Rmd" %in% chapters_oi) {
+  if ("Summary-Table.Rmd" %in% chapters_oi) {
     # Demographics ----
-    source("chapter_data_scripts/demographics/01_demographics_population.R")
-    source("chapter_data_scripts/demographics/02_demographics_simd.R")
+    source("Demographics/1. Demographics - Population.R")
+    source("Demographics/2. Demographics - SIMD.R")
 
     # Housing ----
-    source("chapter_data_scripts/households/households_code.R")
+    source("Households/Households Code.R")
 
     # Services ----
-    source(
-      "chapter_data_scripts/services/02_services_data_manipulation_and_table.R"
-    )
-    source("chapter_data_scripts/services/03_service_hscp_map.R")
+    source("Services/2. Services data manipulation & table.R")
+    source("Services/3. Service HSCP map.R")
 
     # Population Health ----
-    source(
-      "chapter_data_scripts/population_health/03_population_health_outputs.R"
-    )
+    source("Population Health/3. Population Health Outputs.R")
 
     # Lifestyle & Risk Factors ----
-    source(
-      "chapter_data_scripts/lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R"
-    )
+    source("Lifestyle & Risk Factors/2. Lifestyle & Risk Factors Outputs.R")
 
     # Unscheduled Care ----
-    source(
-      "chapter_data_scripts/unscheduled_care/02_unscheduled_care_outputs.R"
-    )
+    source("Unscheduled Care/2. Unscheduled Care outputs.R")
   } else {
-    if ("demographics.Rmd" %in% chapters_oi) {
+    if ("Demographics.Rmd" %in% chapters_oi) {
       # Demographics ----
-      source("chapter_data_scripts/demographics/01_demographics_population.R")
-      source("chapter_data_scripts/demographics/02_demographics_simd.R")
+      source("Demographics/1. Demographics - Population.R")
+      source("Demographics/2. Demographics - SIMD.R")
     }
 
-    if ("housing.Rmd" %in% chapters_oi) {
+    if ("Housing.Rmd" %in% chapters_oi) {
       # Housing ----
-      source("chapter_data_scripts/households/households_code.R")
+      source("Households/Households Code.R")
     }
 
-    if ("services.Rmd" %in% chapters_oi) {
+    if ("Services.Rmd" %in% chapters_oi) {
       # Services ----
-      source(
-        "chapter_data_scripts/services/02_services_data_manipulation_and_table.R"
-      )
-      source("chapter_data_scripts/services/03_service_hscp_map.R")
+      source("Services/2. Services data manipulation & table.R")
+      source("Services/3. Service HSCP map.R")
     }
 
-    if ("population_health.Rmd" %in% chapters_oi) {
+    if ("Population-Health.Rmd" %in% chapters_oi) {
       # Population Health ----
-      source(
-        "chapter_data_scripts/population_health/03_population_health_outputs.R"
-      )
+      source("Population Health/3. Population Health Outputs.R")
     }
 
-    if ("lifestyle_risk_factors.Rmd" %in% chapters_oi) {
+    if ("Lifestyle-Risk-Factors.Rmd" %in% chapters_oi) {
       # Lifestyle & Risk Factors ----
-      source(
-        "chapter_data_scripts/lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R"
-      )
+      source("Lifestyle & Risk Factors/2. Lifestyle & Risk Factors Outputs.R")
     }
 
-    if ("unscheduled_care.Rmd" %in% chapters_oi) {
+    if ("Unscheduled-Care.Rmd" %in% chapters_oi) {
       # Unscheduled Care ----
-      source(
-        "chapter_data_scripts/unscheduled_care/02_unscheduled_care_outputs.R"
-      )
+      source("Unscheduled Care/2. Unscheduled Care outputs.R")
     }
   }
 
   # Appendices ----
-  source("helper_scripts/tables_for_appendix.R")
+  source("Master RMarkdown Document & Render Code/Tables for Appendix.R")
 
   chapters_oi_name <- chapters_oi %>%
     gsub(".Rmd", "", .) %>%
     paste(collapse = " ")
 
   # read _bookdown.yaml file
-  yaml_file <- yaml::read_yaml("bookdown_rmd_files/_bookdown.yaml")
+  yaml_file <- yaml::read_yaml("lp_bookdown/_bookdown.yaml")
 
   # change included chapters to relevant chapter(s) only + index.Rmd (sets formatting)
-  yaml_file$rmd_files <- unique(c("index.Rmd", chapters_oi, "appendix.Rmd"))
+  yaml_file$rmd_files <- unique(c("index.Rmd", chapters_oi, "Appendix.Rmd"))
 
   # write temporary yaml with relevant chapters to be used in rendering
   yaml::write_yaml(yaml_file, path(tempdir(), "_practice_chapter_temp.yaml"))
@@ -982,7 +966,7 @@ create_testing_chapter <- function(chapters_oi, locality_oi, output_directory) {
   )
 
   document_path <- bookdown::render_book(
-    input = "bookdown_rmd_files",
+    input = "lp_bookdown",
     output_dir = output_dir,
     output_file = output_doc_name,
     new_session = FALSE,
@@ -990,7 +974,7 @@ create_testing_chapter <- function(chapters_oi, locality_oi, output_directory) {
     config_file = path(tempdir(), "_practice_chapter_temp.yaml")
   )
 
-  if ("summary_table.Rmd" %in% chapters_oi) {
+  if ("Summary-Table.Rmd" %in% chapters_oi) {
     orient(document_path)
   }
 
@@ -1479,23 +1463,23 @@ build_profiles <- function(
   documents_dir <- fs::path(temp_root, "docs")
   fs::dir_create(c(inputs_dir, documents_dir))
 
-  bookdown_dir <- fs::path(inputs_dir, "bookdown_rmd_files")
-  fs::dir_copy("bookdown_rmd_files", bookdown_dir)
+  bookdown_dir <- fs::path(inputs_dir, "lp_bookdown")
+  fs::dir_copy("lp_bookdown", bookdown_dir)
 
   cover_page <- fs::path(lp_path, "templates", "phs-mngtinfo-coverV2.docx")
   temp_cover_page <- fs::path(inputs_dir, "phs-mngtinfo-coverV2.docx")
   fs::file_copy(cover_page, temp_cover_page)
 
   section_scripts <- c(
-    "chapter_data_scripts/demographics/01_demographics_population.R",
-    "chapter_data_scripts/demographics/02_demographics_simd.R",
-    "chapter_data_scripts/households/households_code.R",
-    "chapter_data_scripts/services/02_services_data_manipulation_and_table.R",
-    "chapter_data_scripts/services/03_service_hscp_map.R",
-    "chapter_data_scripts/population_health/03_population_health_outputs.R",
-    "chapter_data_scripts/lifestyle_and_risk_factors/02_lifestyle_and_risk_factors_outputs.R",
-    "chapter_data_scripts/unscheduled_care/02_unscheduled_care_outputs.R",
-    "helper_scripts/tables_for_appendix.R"
+    "Demographics/1. Demographics - Population.R",
+    "Demographics/2. Demographics - SIMD.R",
+    "Households/Households Code.R",
+    "Services/2. Services data manipulation & table.R",
+    "Services/3. Service HSCP map.R",
+    "Population Health/3. Population Health Outputs.R",
+    "Lifestyle & Risk Factors/2. Lifestyle & Risk Factors Outputs.R",
+    "Unscheduled Care/2. Unscheduled Care outputs.R",
+    "Master RMarkdown Document & Render Code/Tables for Appendix.R"
   )
 
   generate_profile <- function(locality_profile) {

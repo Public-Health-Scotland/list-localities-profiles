@@ -1,3 +1,10 @@
+```{r load_packages, include=FALSE}
+library(knitr)
+library(flextable)
+library(officer)
+library(officedown)
+```
+
 {{contents_anchor}}
 
 # Summary Table
