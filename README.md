@@ -22,23 +22,19 @@ This is the code used to produce the Locality Profiles.
 
   - The `Final Profiles` folder (and its subdirectories) is used to store completed profiles and related files that are ready for access by LIST colleagues.
 
-### Files
+### Repository structure
 
-Here are some important files and scripts to be aware of:
+Run the scripts from the root of the repository.
 
-- **`Master RMarkdown Document & Render Code/Global Script.R`**: This script loads the necessary packages and declares custom functions. It is sourced by most other scripts.
-  
-- **`Master RMarkdown Document & Render Code/Locality Profiles Render Code.R`**: This script runs the analyses and generates the indicators, as well as creates the main profile and summary table outputs. It is the simplest and most effective way to produce the profiles.
+- **`build_profiles.R`**: Select HSCPs and set `create_sdc` and `create_data_workbook`. Word files go to the shared `Profiles Output` folder, with optional Excel workbooks in its `SDC` and `background data` subdirectories. These require `openxlsx2` and `openxlsx`, respectively.
+- **`create_testing_chapter.R`**: Render selected chapters for a locality during development. Select the chapter filenames from `bookdown_rmd_files/`.
+- **`helper_scripts/global_script.R`**: Loads packages and defines shared functions, including `build_profiles()` and optional workbook generation.
+- **`helper_scripts/tables_for_appendix.R`**: Creates the appendix tables. The directory also contains maintenance scripts.
+- **`chapter_data_scripts/`**: Chapter-specific analytical scripts, organised into `demographics/`, `households/`, `lifestyle_and_risk_factors/`, `population_health/`, `services/` and `unscheduled_care/`. Numbered scripts retain their execution order.
+- **`bookdown_rmd_files/`**: RMarkdown chapters and bookdown configuration. The chapter order is defined in `_bookdown.yaml`; the Word output settings are in `_output.yaml`.
+- **`final_copying/`**: Manual publication scripts for reviewed outputs.
 
-- **`Master RMarkdown Document & Render Code/Locality_Profiles_Master_Markdown.Rmd`**: This is the primary RMarkdown file that contains all the content for the profiles, excluding the summary table, which is generated separately.
-
-  - Note that there are corresponding RMarkdown documents for each chapter. The contents of each 'testing markdown' should mirror the relevant content in the main RMarkdown file exactly. These documents, such as `Demographics/Demographics-Testing-Markdown.Rmd`, are useful for quickly testing changes to an individual chapter.
-
-- **`Summary Table/Summary-Table-Markdown.Rmd`**: This script generates the Summary Table, which is produced separately because it is in landscape orientation, while the rest of the profiles are in portrait orientation.
-
-- **`Master RMarkdown Document & Render Code/make_sdc_output.R`**: This script creates the Statistical Disclosure Control (SDC) Excel workbooks.
-
-- **`Master RMarkdown Document & Render Code/excel_output.R`**: This script generates the background data Excel workbooks.
+Repository paths use lowercase snake_case; R and RMarkdown extensions retain their conventional capitalisation. The names of folders and files on the Stats drive have not changed. Publication-script changes to support the new workbook output directories are tracked separately.
 
 ## Contributors ✨
 
