@@ -12,8 +12,6 @@
 ## load packages
 library(cowplot)
 library(png)
-library(flextable)
-library(officer)
 
 # Determine locality (for testing only)
 #LOCALITY <- "Aberdeen Central"
@@ -26,7 +24,7 @@ library(officer)
 ext_year <- 2025
 
 # Source in functions code
-#source("Master RMarkdown Document & Render Code/Global Script.R")
+#source("helper_scripts/global_script.R")
 
 # Set file path
 #lp_path <- path("/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles")
@@ -74,7 +72,7 @@ life_exp_fem <- read_parquet(path(
 
 life_exp <- bind_rows(life_exp_male, life_exp_fem) |>
   mutate(
-    sex = case_match(
+    sex = recode_values(
       indicator,
       "Life expectancy, males" ~ "Male",
       "Life expectancy, females" ~ "Female"

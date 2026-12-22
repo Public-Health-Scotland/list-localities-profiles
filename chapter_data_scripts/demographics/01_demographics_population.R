@@ -9,7 +9,7 @@
 library(reshape2)
 
 # Source in global functions/themes script
-#source("Master RMarkdown Document & Render Code/Global Script.R")
+#source("helper_scripts/global_script.R")
 
 ## Final document will loop through a list of localities
 # Create placeholder for for loop
