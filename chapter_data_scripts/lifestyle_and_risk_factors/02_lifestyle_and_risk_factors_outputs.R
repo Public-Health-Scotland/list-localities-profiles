@@ -248,14 +248,16 @@ alcohol_hosp_bar
 
 alcohol_hosp_latest <- filter(
   alcohol_hosp,
-  year == max_year_alcohol_hosp &
-    (area_name == LOCALITY & area_type == "Locality")
+  year == max_year_alcohol_hosp,
+  area_name == LOCALITY,
+  area_type == "Locality"
 )$measure
 
 alcohol_hosp_earliest <- filter(
   alcohol_hosp,
-  (year == min_year_alcohol_hosp) &
-    (area_name == LOCALITY & area_type == "Locality")
+  year == min_year_alcohol_hosp,
+  area_name == LOCALITY,
+  area_type == "Locality"
 )$measure
 
 alcohol_hosp_change <- abs(
@@ -269,7 +271,8 @@ alcohol_hosp_change_word <- if_else(
 
 scot_alcohol_hosp <- filter(
   alcohol_hosp,
-  year == max_year_alcohol_hosp & area_name == "Scotland"
+  year == max_year_alcohol_hosp,
+  area_name == "Scotland"
 )$measure
 
 alcohol_hosp_diff_scot <- if_else(
@@ -333,14 +336,16 @@ alcohol_deaths_bar
 
 alcohol_deaths_latest <- filter(
   alcohol_deaths,
-  year == max_year_alcohol_deaths &
-    (area_name == LOCALITY & area_type == "Locality")
+  year == max_year_alcohol_deaths,
+  area_name == LOCALITY,
+  area_type == "Locality"
 )$measure
 
 alcohol_deaths_earliest <- filter(
   alcohol_deaths,
-  (year == min_year_alcohol_deaths) &
-    (area_name == LOCALITY & area_type == "Locality")
+  year == min_year_alcohol_deaths,
+  area_name == LOCALITY,
+  area_type == "Locality"
 )$measure
 
 alcohol_deaths_change <- abs(
@@ -356,7 +361,8 @@ alcohol_deaths_change_word <- if_else(
 
 scot_alcohol_deaths <- filter(
   alcohol_deaths,
-  year == max_year_alcohol_deaths & area_name == "Scotland"
+  year == max_year_alcohol_deaths,
+  area_name == "Scotland"
 )$measure
 
 alcohol_deaths_diff_scot <- if_else(
@@ -419,14 +425,16 @@ bowel_screening_bar
 
 bowel_screening_latest <- filter(
   bowel_screening,
-  year == max_year_bowel_screening &
-    (area_name == LOCALITY & area_type == "Locality")
+  year == max_year_bowel_screening,
+  area_name == LOCALITY,
+  area_type == "Locality"
 )$measure
 
 bowel_screening_earliest <- filter(
   bowel_screening,
-  (year == min_year_bowel_screening) &
-    (area_name == LOCALITY & area_type == "Locality")
+  year == min_year_bowel_screening,
+  area_name == LOCALITY,
+  area_type == "Locality"
 )$measure
 
 bowel_screening_change <- abs(
@@ -443,7 +451,8 @@ bowel_screening_change_word <- if_else(
 
 scot_bowel_screening <- filter(
   bowel_screening,
-  year == max_year_bowel_screening & area_name == "Scotland"
+  year == max_year_bowel_screening,
+  area_name == "Scotland"
 )$measure
 
 bowel_screening_diff_scot <- if_else(
