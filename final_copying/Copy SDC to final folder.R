@@ -7,7 +7,7 @@
 year <- "2026-April"
 
 # Source in functions code
-source("helper_scripts/global_script.R")
+source("Master RMarkdown Document & Render Code/Global Script.R")
 
 # Set top level file path
 lp_path <- path(

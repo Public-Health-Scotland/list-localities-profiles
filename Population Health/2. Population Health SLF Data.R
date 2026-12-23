@@ -12,7 +12,7 @@ ext_year <- 2025
 fy <- "2425"
 
 # Source in functions code
-source("helper_scripts/global_script.R")
+source("Master RMarkdown Document & Render Code/Global Script.R")
 
 # Additional packages
 library(slfhelper)

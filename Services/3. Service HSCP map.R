@@ -10,7 +10,7 @@
 # lp_path <- "/conf/LIST_analytics/West Hub/02 - Scaled Up Work/RMarkdown/Locality Profiles/"
 
 ## Source in functions code (for testing only)
-# source("helper_scripts/global_script.R")
+# source("Master RMarkdown Document & Render Code/Global Script.R")
 
 ## Select a locality based on the HSCP (for source code "2. Services Outputs" to run - it does not matter which one is chosen)
 # LOCALITY <- read_in_localities() |>
@@ -19,9 +19,7 @@
 #   pull(hscp_locality)
 
 ## Source the data manipulation script for services
-source(
-  "chapter_data_scripts/services/02_services_data_manipulation_and_table.R"
-)
+# source("Services/2. Services data manipulation & table.R")
 
 # 1. Set up ----
 
@@ -65,7 +63,7 @@ phs_accessible_colours <- c(
   "#A8CCE8"
 )
 
-colours_needed <- recode_values(
+colours_needed <- case_match(
   n_loc,
   1:4 ~ 4,
   5:6 ~ 6,
